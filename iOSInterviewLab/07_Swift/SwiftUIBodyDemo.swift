@@ -10,11 +10,15 @@
 //  - EquatableView：通过 Equatable 比较输入，输入相等时可跳过 body 计算。
 //  - AnyView：类型擦除容器，会丢失具体类型信息，可能增加 diff 成本。
 //
-//  高频追问：
-//  1. body 会被调用几次？不保证；状态、环境、布局等变化都可能触发，不能假设只调用一次。
-//  2. 为什么子 View 会跟着重算？父 body 重建后，SwiftUI 按 identity 和输入决定是否更新。
-//  3. 如何减少重算？拆小 View、只传必要值、EquatableView、避免 AnyView、避免 body 内耗时操作。
-//  4. 可以在 body 里写副作用吗？生产代码不行；网络/数据库/大量日志应放在 action、task 或 onAppear。
+//  高频追问与简答：
+//  1. body 会被调用几次？
+//     答：不保证；状态、环境、布局、渲染等变化都可能触发，且可能比预期更多。
+//  2. 为什么子 View 会跟着重算？
+//     答：父 body 重建后，SwiftUI 按 identity 和输入判断是否更新；普通子 View 输入变化或未做相等比较时会重算。
+//  3. 如何减少重算？
+//     答：拆小 View、只传必要值、使用 EquatableView/Equatable、避免 AnyView、避免在 body 中做耗时操作。
+//  4. 可以在 body 里写副作用吗？
+//     答：不建议；body 应尽量接近纯函数，网络/数据库/大量日志应放到 action、task、onAppear 等位置。
 //
 
 import SwiftUI

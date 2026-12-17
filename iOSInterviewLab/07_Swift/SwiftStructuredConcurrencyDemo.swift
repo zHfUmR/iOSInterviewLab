@@ -10,11 +10,15 @@
 //  - TaskGroup：动态收集/等待一组子任务，适合数量不固定的场景。
 //  - 取消传播：父任务取消时子任务收到取消信号；仍需任务协作检查。
 //
-//  高频追问：
-//  1. async let 什么时候开始执行？声明时启动，首次 await/作用域结束时汇合。
-//  2. TaskGroup 和 async let 怎么选？固定少量用 async let；动态数量/流式结果用 TaskGroup。
-//  3. withTaskGroup 和 withThrowingTaskGroup 区别？后者允许子任务抛错并向上传播。
-//  4. 取消是强杀吗？不是；Task.sleep 等 API 会响应，CPU 循环要手动检查 Task.isCancelled。
+//  高频追问与简答：
+//  1. async let 什么时候开始执行？
+//     答：声明时并发启动子任务，首次 await 或作用域结束时汇合、等待结果。
+//  2. TaskGroup 和 async let 怎么选？
+//     答：固定少量并发用 async let；数量动态或需要流式收集结果用 TaskGroup。
+//  3. withTaskGroup 和 withThrowingTaskGroup 的区别？
+//     答：后者允许子任务抛错并把错误向上传播；前者不处理子任务抛错。
+//  4. 取消是强杀吗？
+//     答：不是。取消是协作式信号；Task.sleep 等 API 会响应，CPU 循环需要手动检查 Task.isCancelled。
 //
 
 import Foundation

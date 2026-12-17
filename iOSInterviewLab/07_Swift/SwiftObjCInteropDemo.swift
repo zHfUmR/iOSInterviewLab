@@ -11,11 +11,15 @@
 //  - @objc dynamic：保留 Objective-C 动态消息派发，KVO 等机制依赖它。
 //  - KVO：基于 isa-swizzling 动态子类，拦截 setter 并发送变更通知。
 //
-//  高频追问：
-//  1. 为什么 Swift 存储属性默认不能 KVO？它默认直接访问/静态派发，需要 @objc dynamic 生成动态 setter。
-//  2. @objc 和 @objc dynamic 的区别？前者只是暴露，后者额外走 Objective-C 消息派发。
-//  3. Swift 泛型能直接暴露给 Objective-C 吗？不能；ObjC 运行时没有 Swift 泛型元数据。
-//  4. KVO 的基本原理？isa-swizzling：对象 isa 指向动态子类，setter 前后发送通知。
+//  高频追问与简答：
+//  1. 为什么 Swift 存储属性默认不能 KVO？
+//     答：默认直接访问/静态派发，不会生成 Objective-C 动态 setter；需要 NSObject 派生类和 @objc dynamic。
+//  2. @objc 和 @objc dynamic 的区别？
+//     答：@objc 只是暴露给 Objective-C runtime；@objc dynamic 还强制走 Objective-C 消息派发，KVO 才能拦截 setter。
+//  3. Swift 泛型能直接暴露给 Objective-C 吗？
+//     答：不能；Objective-C 运行时没有 Swift 泛型元数据，需要具体类型或类型擦除。
+//  4. KVO 的基本原理？
+//     答：isa-swizzling：运行时创建动态子类并把对象 isa 指向它，在 setter 调用前后发送 KVO 通知。
 //
 
 import Foundation

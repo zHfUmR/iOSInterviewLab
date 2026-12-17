@@ -10,11 +10,15 @@
 //  - Context：UIViewRepresentableContext，包含 coordinator、environment、transaction。
 //  - UIHostingController：把 SwiftUI View 包成 UIKit UIViewController。
 //
-//  高频追问：
-//  1. makeUIView 和 updateUIView 分别做什么？一次创建 vs 状态变化时同步。
-//  2. Coordinator 为什么存在？UIKit delegate/target-action 是对象回调，需要对象承接并转给 SwiftUI。
-//  3. updateUIView 里要注意什么？幂等、避免触发循环更新、避免昂贵操作。
-//  4. UIHostingController 的用途？UIKit 容器中承载 SwiftUI，或用 navigation/present 管理 SwiftUI 页面。
+//  高频追问与简答：
+//  1. makeUIView 和 updateUIView 分别做什么？
+//     答：makeUIView 创建并返回 UIKit 控件（通常只创建一次）；updateUIView 在 SwiftUI 状态变化时把新状态同步到已有控件。
+//  2. Coordinator 为什么存在？
+//     答：UIKit 的 delegate/target-action 依赖 NSObject 对象回调；Coordinator 承接这些回调并转换成 SwiftUI 状态。
+//  3. updateUIView 里要注意什么？
+//     答：保持幂等、只做必要同步、避免昂贵操作，也不要无条件触发循环更新。
+//  4. UIHostingController 的用途？
+//     答：把 SwiftUI View 包成 UIViewController，可嵌入 UIKit 导航/present，也可作为承载 SwiftUI 页面的容器。
 //
 
 import SwiftUI

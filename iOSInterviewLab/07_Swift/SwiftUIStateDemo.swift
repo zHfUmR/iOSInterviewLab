@@ -12,11 +12,15 @@
 //  - @ObservedObject：外部传入的 ObservableObject，不负责创建/持有。
 //  - @EnvironmentObject：从祖先环境注入，适合跨层级共享。
 //
-//  高频追问：
-//  1. @StateObject 和 @ObservedObject 的区别？谁创建、谁持有、View 重建时对象是否保留。
-//  2. @State 和 @StateObject 区别？值类型 vs 引用类型；对象内部变化需要 ObservableObject 通知。
-//  3. @EnvironmentObject 崩溃原因？祖先没有注入。
-//  4. 为什么 body 里不要新建 @StateObject？View 重算可能创建新对象，状态丢失。
+//  高频追问与简答：
+//  1. @StateObject 和 @ObservedObject 的区别？
+//     答：@StateObject 由当前 View 创建并持有，同一 identity 下只创建一次；@ObservedObject 由外部创建传入，当前 View 不拥有它。
+//  2. @State 和 @StateObject 区别？
+//     答：@State 适合 View 自有的轻量值状态；@StateObject 适合引用类型 ObservableObject，并订阅其变化。
+//  3. @EnvironmentObject 崩溃原因？
+//     答：祖先没有通过 .environmentObject 注入该对象，后代访问时找不到值。
+//  4. 为什么不能在 body 里每次新建对象当作状态？
+//     答：body 可能反复求值，每次构造都会创建新实例、丢失状态；应交给 @StateObject 按 identity 持有，或由上层用 @ObservedObject 注入。
 //
 
 import SwiftUI

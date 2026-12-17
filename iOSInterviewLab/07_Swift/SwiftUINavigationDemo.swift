@@ -10,11 +10,15 @@
 //  - navigationDestination(for:)：按值类型把路径里的值映射成目标页面。
 //  - dismiss：在导航栈里表现为 pop，在 modal 里表现为关闭。
 //
-//  高频追问：
-//  1. NavigationStack 和 NavigationView 的区别？前者是值驱动/可编程路径，后者是旧版。
-//  2. NavigationPath 和强类型数组的区别？NavigationPath 类型擦除，适合混合类型；强类型数组更易管理。
-//  3. NavigationStack 与 sheet 的 dismiss 行为？dismiss 作用于最近可关闭容器，导航里 pop，modal 里关闭。
-//  4. 深链如何实现？把外部 URL 映射成 path 值数组，再赋值给 path。
+//  高频追问与简答：
+//  1. NavigationStack 和 NavigationView 的区别？
+//     答：NavigationStack 是 iOS 16+ 的值驱动导航，支持 NavigationPath、navigationDestination；NavigationView 是旧版 API。
+//  2. NavigationPath 和强类型数组的区别？
+//     答：NavigationPath 类型擦除、可混存多种 Hashable 值；强类型数组/枚举路由在编译期更安全、更易维护。
+//  3. NavigationStack 与 sheet 的 dismiss 行为？
+//     答：dismiss 作用于环境中最近的 presentation；在导航栈目标页里是 pop 一页，在 modal 里是关闭 modal。
+//  4. 深链如何实现？
+//     答：把 URL/外部事件解析成与 navigationDestination 匹配的路由值（常用枚举），构造 NavigationPath 赋给 path，恢复导航栈。
 //
 
 import SwiftUI

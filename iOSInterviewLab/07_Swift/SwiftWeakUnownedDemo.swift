@@ -9,10 +9,13 @@
 //  - unowned：无主引用，不增加引用计数、非 Optional；对象释放后再访问会 trap。
 //  - weak table / side table：Runtime 维护的弱引用登记表，对象 dealloc 时批量清零。
 //
-//  高频追问：
-//  1. weak 为什么能自动置 nil？Runtime 弱引用表在对象 dealloc 时清理所有指向它的 weak 指针。
-//  2. weak 读取一定线程安全吗？指针读写由运行时保证，但读取后应立即转成局部强引用再使用。
-//  3. unowned 与 unowned(unsafe) 区别？unowned 访问悬垂引用会检查并 trap；unowned(unsafe) 不检查，更危险。
+//  高频追问与简答：
+//  1. weak 为什么能自动置 nil？
+//     答：Runtime 维护 weak table，对象 dealloc 时清理所有指向它的弱引用。
+//  2. weak 读取一定线程安全吗？
+//     答：弱引用的加载/清零有运行时同步，但读取后再使用的整个过程不是原子的；应立刻提升为强引用。
+//  3. unowned 与 unowned(unsafe) 的区别？
+//     答：unowned 访问已释放对象会检查并 trap；unowned(unsafe) 不做检查，风险更高。
 //
 
 import Foundation

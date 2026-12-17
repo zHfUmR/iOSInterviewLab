@@ -10,11 +10,15 @@
 //  - Spacer：一种灵活子 View，按比例占用剩余空间。
 //  - fixedSize：让视图保持理想尺寸，不被父视图压缩或拉伸（取决于指定轴）。
 //
-//  高频追问：
-//  1. SwiftUI 布局分几步？父提建议、子定尺寸、父放位置，递归进行。
-//  2. GeometryReader 为什么有时高度为 0？父视图没有给出可用高度；它自身也需要确定的高度上下文。
-//  3. Spacer 和 frame(maxWidth: .infinity) 的区别？Spacer 是参与布局的视图；frame 是对视图的尺寸提案。
-//  4. 为什么嵌套 VStack/HStack 多了会慢？布局求解递归加深；复杂界面可拆小或使用 Layout。
+//  高频追问与简答：
+//  1. SwiftUI 布局分几步？
+//     答：父视图给建议尺寸，子视图决定自己的尺寸，父视图再放置，且该过程递归进行。
+//  2. GeometryReader 为什么有时高度为 0？
+//     答：父视图没有提供可用高度（例如在 ScrollView/无确定高度的 VStack 内），GeometryReader 拿到的建议高度会为 0 或很小。
+//  3. Spacer 和 frame(maxWidth: .infinity) 的区别？
+//     答：Spacer 是参与布局的弹性视图，会与兄弟视图分配剩余空间；frame 是对自身尺寸的约束/提案，二者语义不同。
+//  4. 为什么嵌套 VStack/HStack 多了会慢？
+//     答：布局测量/摆放是递归的，嵌套和子视图越多成本越高；可拆小、固定尺寸、减少 GeometryReader，必要时使用 Layout 协议。
 //
 
 import SwiftUI

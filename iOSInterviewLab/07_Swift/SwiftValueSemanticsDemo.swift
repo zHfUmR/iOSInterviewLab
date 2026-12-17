@@ -8,10 +8,13 @@
 //  - 值语义：赋值/传参后互不影响；引用语义：多个变量指向同一个实例。
 //  - COW（Copy-on-Write）：先共享底层存储，写入且引用不唯一时才真正复制。
 //
-//  高频追问：
-//  1. struct 一定在栈上吗？不一定；Swift 只保证值语义，不保证存储位置。
-//  2. Array 复制为什么不一定 O(n)？COW 只在写入且引用不唯一时复制缓冲区。
-//  3. isKnownUniquelyReferenced 能用在 struct 上吗？不能，参数必须是 class 引用。
+//  高频追问与简答：
+//  1. struct 一定在栈上吗？
+//     答：不一定。Swift 不保证存储位置；struct 的关键是值语义，可能被内联、装箱或放到堆上。
+//  2. Array 复制为什么不一定 O(n)？
+//     答：Array 采用 COW；赋值时先共享缓冲区，只有写入且引用不唯一时才真正复制。
+//  3. isKnownUniquelyReferenced 能用在 struct 上吗？
+//     答：不能，参数必须是 class 引用；常见做法是让 struct 持有 class storage，再判断 storage 是否唯一。
 //
 
 import Foundation

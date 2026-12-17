@@ -9,11 +9,15 @@
 //  - 解包：if let / guard let / ?? / 可选链 / 强制解包（!）。
 //  - 嵌套 Optional：String?? 相当于 Optional<Optional<String>>。
 //
-//  高频追问：
-//  1. String? 一定比 String 多占内存吗？不一定；编译器可利用额外位/tag 表示 nil，布局不作保证。
-//  2. if let 和 guard let 的区别？guard 提前退出，解包后的变量作用域在后续代码。
-//  3. Optional 的 map 和 flatMap 区别？map 可能得到嵌套 Optional，flatMap 会展开一层。
-//  4. 强制解包 nil 会怎样？触发运行时 trap（崩溃）。
+//  高频追问与简答：
+//  1. String? 一定比 String 多占内存吗？
+//     答：不一定。编译器可能利用额外位/tag 表示 nil；具体内存布局不应作为业务依赖。
+//  2. if let 和 guard let 的区别？
+//     答：guard 必须提前退出，解包变量在后续作用域仍可用；if let 只在对应分支内可用，适合局部处理。
+//  3. Optional 的 map 和 flatMap 区别？
+//     答：map 把 Wrapped 映射成 U 得到 U?；如果闭包本身返回 Optional，会产生嵌套，flatMap 会展开一层。
+//  4. 强制解包 nil 会怎样？
+//     答：触发运行时 trap，程序直接崩溃。
 //
 
 import Foundation

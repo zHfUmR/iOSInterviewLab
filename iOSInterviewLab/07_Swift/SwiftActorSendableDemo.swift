@@ -10,11 +10,15 @@
 //  - @MainActor：全局 actor，UI/主状态常用。
 //  - Sendable：可安全跨并发边界传递的类型标记，编译器据此做静态检查。
 //
-//  高频追问：
-//  1. 为什么需要 Sendable？防止非线程安全值在隔离域之间传递导致数据竞争。
-//  2. struct 什么时候自动 Sendable？所有存储属性都 Sendable 时，编译器可自动推断。
-//  3. actor 是 Sendable 吗？是；对 actor 的引用可以安全传递，隔离由 actor 自身保证。
-//  4. @unchecked Sendable 什么时候用？你自行用锁/串行队列保证安全，绕开编译器检查，需谨慎。
+//  高频追问与简答：
+//  1. 为什么需要 Sendable？
+//     答：并发隔离域之间传递值需要安全保证；Sendable 是编译期检查，用来防止数据竞争。
+//  2. struct 什么时候自动 Sendable？
+//     答：所有存储属性都 Sendable 且满足相关条件时，编译器可自动推断；也可以显式标注。
+//  3. actor 是 Sendable 吗？
+//     答：是。actor 引用可安全跨域传递，隔离由 actor 自身保证。
+//  4. @unchecked Sendable 什么时候用？
+//     答：内部已经用锁/串行队列保证安全，但编译器无法验证时才用；它绕过检查，需谨慎。
 //
 
 import Foundation

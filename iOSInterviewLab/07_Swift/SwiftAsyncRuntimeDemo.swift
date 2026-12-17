@@ -10,11 +10,15 @@
 //  - @MainActor：全局 actor，在主执行器上运行，UI 状态常用。
 //  - detached task：不继承当前 actor、任务本地值和优先级上下文的 Task。
 //
-//  高频追问：
-//  1. await 前后线程相同吗？不保证；不能依赖线程局部状态跨挂起点保持。
-//  2. Task 和 Task.detached 的区别？detached 不继承 actor/上下文；Task 继承当前 actor 和任务上下文。
-//  3. 取消后任务立即停止吗？不会，需要协作检查；Task.sleep 会抛 CancellationError。
-//  4. @MainActor 等于主线程吗？它是主 actor 隔离；在主执行器上运行，UI 场景下对应主线程。
+//  高频追问与简答：
+//  1. await 前后线程相同吗？
+//     答：不保证；线程局部状态和线程相关性不能跨挂起点依赖。
+//  2. Task 和 Task.detached 的区别？
+//     答：Task 继承当前 actor 上下文和任务本地值；Task.detached 不继承这些上下文。
+//  3. 取消后任务立即停止吗？
+//     答：不会；取消是协作式的，需要检查 Task.isCancelled 或调用可取消 API，Task.sleep 会抛 CancellationError。
+//  4. @MainActor 等于主线程吗？
+//     答：@MainActor 是主 actor 隔离，在主执行器运行；UI 场景下对应主线程，但本质是调度模型而非线程标记。
 //
 
 import Foundation

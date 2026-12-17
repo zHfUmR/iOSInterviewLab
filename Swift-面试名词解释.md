@@ -1,6 +1,6 @@
 # Swift 面试名词解释
 
-配合 `iOSInterviewLab/07_Swift` 下的 17 个 Demo 使用。每个 Swift Demo 文件头部也有对应的“面试名词”和“高频追问”，运行时的日志会直接展示这些概念的实际效果。
+配合 `iOSInterviewLab/07_Swift` 下的 17 个 Demo 使用。每个 Swift Demo 文件头部也有对应的“面试名词”和“高频追问与简答”，运行时的日志会直接展示这些概念的实际效果。
 
 ## 1. 类型与内存
 
