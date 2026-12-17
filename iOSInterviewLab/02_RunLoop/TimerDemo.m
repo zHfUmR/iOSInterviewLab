@@ -24,6 +24,7 @@
 //
 
 #import "TimerDemo.h"
+#import "../00_Support/LabLogCenter.h"
 #import <UIKit/UIKit.h>
 
 @implementation TimerDemo
@@ -37,27 +38,27 @@
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ TimerDemo 开始 ================");
+    LabLog(@"\n================ TimerDemo 开始 ================");
 
     if (![NSThread isMainThread]) {
-        NSLog(@"    Timer Demo 必须在主线程执行");
+        LabLog(@"    Timer Demo 必须在主线程执行");
         return;
     }
 
     [self demoDefaultModeTimer];
     [self demoCommonModesTimer];
 
-    NSLog(@"\n[3] 结论");
-    NSLog(@"    只在 Default 模式的 Timer，在当前 RunLoop 切到 Tracking 时不会触发；");
-    NSLog(@"    加入 Common Modes 后，Tracking 模式也能触发。");
-    NSLog(@"    所以滑动表格/列表时如果 Timer 停了，先检查它加入的是哪个 Mode。");
-    NSLog(@"================ TimerDemo 结束 ================\n");
+    LabLog(@"\n[3] 结论");
+    LabLog(@"    只在 Default 模式的 Timer，在当前 RunLoop 切到 Tracking 时不会触发；");
+    LabLog(@"    加入 Common Modes 后，Tracking 模式也能触发。");
+    LabLog(@"    所以滑动表格/列表时如果 Timer 停了，先检查它加入的是哪个 Mode。");
+    LabLog(@"================ TimerDemo 结束 ================\n");
 }
 
 #pragma mark - 1. Default Mode
 
 + (void)demoDefaultModeTimer {
-    NSLog(@"\n[1] Timer 只加入 NSDefaultRunLoopMode");
+    LabLog(@"\n[1] Timer 只加入 NSDefaultRunLoopMode");
 
     __block NSInteger fireCount = 0;
 
@@ -65,18 +66,18 @@
                                             repeats:YES
                                               block:^(NSTimer * _Nonnull timer) {
         fireCount += 1;
-        NSLog(@"    [Default timer] 第 %ld 次触发", (long)fireCount);
+        LabLog(@"    [Default timer] 第 %ld 次触发", (long)fireCount);
     }];
 
     // 只加入 Default Mode。RunLoop 运行 Tracking 模式时，这个 Timer 不在
     // Tracking Mode 的定时器列表里，所以不会被处理。
     [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSDefaultRunLoopMode];
 
-    NSLog(@"    已加入 Default Mode，下面手动运行 Tracking Mode 0.8 秒");
+    LabLog(@"    已加入 Default Mode，下面手动运行 Tracking Mode 0.8 秒");
     [self runTrackingModeForDuration:0.8];
 
-    NSLog(@"    Tracking 模式运行结束，Default timer 触发次数 = %ld", (long)fireCount);
-    NSLog(@"    如果触发次数是 0，说明 Timer 的 Mode 与 RunLoop 当前 Mode 不匹配");
+    LabLog(@"    Tracking 模式运行结束，Default timer 触发次数 = %ld", (long)fireCount);
+    LabLog(@"    如果触发次数是 0，说明 Timer 的 Mode 与 RunLoop 当前 Mode 不匹配");
 
     // 重复 Timer 必须 invalidate，否则会一直被 RunLoop 持有。
     [timer invalidate];
@@ -86,7 +87,7 @@
 #pragma mark - 2. Common Modes
 
 + (void)demoCommonModesTimer {
-    NSLog(@"\n[2] Timer 加入 NSRunLoopCommonModes");
+    LabLog(@"\n[2] Timer 加入 NSRunLoopCommonModes");
 
     __block NSInteger fireCount = 0;
 
@@ -94,7 +95,7 @@
                                             repeats:YES
                                               block:^(NSTimer * _Nonnull timer) {
         fireCount += 1;
-        NSLog(@"    [Common timer] 第 %ld 次触发", (long)fireCount);
+        LabLog(@"    [Common timer] 第 %ld 次触发", (long)fireCount);
     }];
 
     // NSRunLoopCommonModes 不是某一个具体 Mode，而是一组 common modes 的集合。
@@ -102,11 +103,11 @@
     // iOS 上 UITrackingRunLoopMode 通常属于 common modes，所以拖动时也能触发。
     [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSRunLoopCommonModes];
 
-    NSLog(@"    已加入 Common Modes，下面手动运行 Tracking Mode 0.8 秒");
+    LabLog(@"    已加入 Common Modes，下面手动运行 Tracking Mode 0.8 秒");
     [self runTrackingModeForDuration:0.8];
 
-    NSLog(@"    Tracking 模式运行结束，Common timer 触发次数 = %ld", (long)fireCount);
-    NSLog(@"    这次应该能看到触发日志，说明 Common Modes 同时覆盖了 Tracking Mode");
+    LabLog(@"    Tracking 模式运行结束，Common timer 触发次数 = %ld", (long)fireCount);
+    LabLog(@"    这次应该能看到触发日志，说明 Common Modes 同时覆盖了 Tracking Mode");
 
     [timer invalidate];
     timer = nil;

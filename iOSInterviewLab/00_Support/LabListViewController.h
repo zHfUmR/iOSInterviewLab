@@ -2,7 +2,7 @@
 //  LabListViewController.h
 //  iOSInterviewLab
 //
-//  四个 Tab 的公共列表页：负责标题、分组表格、Demo 执行和待补充提示。
+//  四个 Tab 的公共列表页：负责标题、分组表格，点击后进入 Demo 日志详情页。
 //  子类只需要提供 pageTitle / pageSubtitle / makeSections。
 //
 

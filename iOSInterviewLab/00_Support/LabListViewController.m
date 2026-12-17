@@ -5,6 +5,7 @@
 
 #import "LabListViewController.h"
 #import "LabDemoItem.h"
+#import "LabLogViewController.h"
 
 @interface LabListViewController () <UITableViewDataSource, UITableViewDelegate>
 
@@ -19,6 +20,16 @@
     [super viewDidLoad];
     self.sections = [self makeSections];
     [self setupUI];
+
+    self.navigationItem.title = [self pageTitle];
+    self.navigationItem.backButtonTitle = @"返回";
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+
+    // 列表页使用自定义标题，导航栏只在日志详情页显示。
+    [self.navigationController setNavigationBarHidden:YES animated:animated];
 }
 
 #pragma mark - Override Points
@@ -121,10 +132,8 @@
     cell.detailTextLabel.numberOfLines = 0;
     cell.detailTextLabel.textColor = [UIColor secondaryLabelColor];
 
-    // 已实现的 Demo 可以点击执行；待补充模块点击后只提示，不执行。
-    cell.accessoryType = item.isImplemented
-        ? UITableViewCellAccessoryDisclosureIndicator
-        : UITableViewCellAccessoryNone;
+    // 所有条目都进入详情页；已实现的 Demo 会在详情页内自动执行。
+    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
 
     return cell;
 }
@@ -136,45 +145,9 @@
 
     LabDemoItem *item = self.sections[indexPath.section].items[indexPath.row];
 
-    if (item.demoClass == nil) {
-        NSString *message = [NSString stringWithFormat:@"%@\n\n该模块已经划分，Demo 将在后续补充。",
-                                                     item.summary];
-        [self showAlertWithTitle:@"Demo 待补充" message:message];
-        return;
-    }
-
-    Class<LabDemo> demoClass = item.demoClass;
-
-    NSLog(@"\n==================== %@ ====================", [demoClass demoTitle]);
-    [demoClass runDemo];
-    NSLog(@"==================== End ====================\n");
-
-    // 某些 Demo 需要自己展示界面，例如 UIViewController 生命周期实验。
-    // 这时首页不再弹出完成提示，避免和 Demo 自己的 present 冲突。
-    BOOL presentsOwnUI = NO;
-    if ([demoClass respondsToSelector:@selector(demoPresentsOwnUI)]) {
-        presentsOwnUI = [demoClass demoPresentsOwnUI];
-    }
-    if (presentsOwnUI) {
-        return;
-    }
-
-    NSString *message = [NSString stringWithFormat:@"%@\n\n请查看 Xcode 控制台输出。",
-                                                     [demoClass demoSummary]];
-    [self showAlertWithTitle:@"Demo 已执行" message:message];
-}
-
-#pragma mark - Alert
-
-- (void)showAlertWithTitle:(NSString *)title message:(NSString *)message {
-    UIAlertController *alert =
-        [UIAlertController alertControllerWithTitle:title
-                                            message:message
-                                     preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"好"
-                                              style:UIAlertActionStyleDefault
-                                            handler:nil]];
-    [self presentViewController:alert animated:YES completion:nil];
+    LabLogViewController *logViewController =
+        [[LabLogViewController alloc] initWithItem:item];
+    [self.navigationController pushViewController:logViewController animated:YES];
 }
 
 @end

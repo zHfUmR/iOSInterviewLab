@@ -18,7 +18,7 @@
 //  1. 主线程里：
 //
 //     dispatch_sync(dispatch_get_main_queue(), ^{
-//         NSLog(@"永远执行不到");
+//         LabLog(@"永远执行不到");
 //     });
 //
 //     主线程在等主队列，主队列又要主线程来执行，死锁。
@@ -35,6 +35,7 @@
 //
 
 #import "MainThreadDemo.h"
+#import "../00_Support/LabLogCenter.h"
 
 @implementation MainThreadDemo
 
@@ -47,15 +48,15 @@
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ MainThreadDemo 开始 ================");
+    LabLog(@"\n================ MainThreadDemo 开始 ================");
 
-    NSLog(@"\n[1] 当前线程检查");
-    NSLog(@"    isMainThread = %s", [NSThread isMainThread] ? "YES" : "NO");
-    NSLog(@"    主线程是执行线程；主队列是绑定主线程的串行队列，二者不是同一个概念");
+    LabLog(@"\n[1] 当前线程检查");
+    LabLog(@"    isMainThread = %s", [NSThread isMainThread] ? "YES" : "NO");
+    LabLog(@"    主线程是执行线程；主队列是绑定主线程的串行队列，二者不是同一个概念");
 
     // 从主线程异步提交到主队列：不会死锁，block 会在后续 RunLoop 轮次执行。
     dispatch_async(dispatch_get_main_queue(), ^{
-        NSLog(@"\n[2] 主队列异步任务：isMainThread=%s，可以安全更新 UI",
+        LabLog(@"\n[2] 主队列异步任务：isMainThread=%s，可以安全更新 UI",
               [NSThread isMainThread] ? "YES" : "NO");
     });
 
@@ -63,25 +64,25 @@
     // 这里用 dispatch_sync 是为了观察“后台等待主线程”的关系；
     // 真实业务中更新 UI 更推荐 dispatch_async 到主队列，避免后台线程被阻塞。
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        NSLog(@"\n[3] 后台任务开始：isMainThread=%s，thread=%@",
+        LabLog(@"\n[3] 后台任务开始：isMainThread=%s，thread=%@",
               [NSThread isMainThread] ? "YES" : "NO",
               [NSThread currentThread]);
 
         [NSThread sleepForTimeInterval:0.2];
 
         dispatch_sync(dispatch_get_main_queue(), ^{
-            NSLog(@"    后台任务 dispatch_sync 到主队列：isMainThread=%s，可以更新 UI",
+            LabLog(@"    后台任务 dispatch_sync 到主队列：isMainThread=%s，可以更新 UI",
                   [NSThread isMainThread] ? "YES" : "NO");
         });
 
-        NSLog(@"    后台任务已从主队列返回，继续执行后台逻辑");
+        LabLog(@"    后台任务已从主队列返回，继续执行后台逻辑");
     });
 
-    NSLog(@"\n[4] dispatch_sync 主队列死锁说明（只说明，不执行）");
+    LabLog(@"\n[4] dispatch_sync 主队列死锁说明（只说明，不执行）");
     // 错误写法：
     //
     // dispatch_sync(dispatch_get_main_queue(), ^{
-    //     NSLog(@"永远执行不到");
+    //     LabLog(@"永远执行不到");
     // });
     //
     // 原因：主线程阻塞等待主队列任务，而主队列任务必须由主线程执行。
@@ -90,12 +91,12 @@
     // 主线程 dispatch_sync(backgroundQueue, ...) 等后台任务；
     // 后台任务又 dispatch_sync(mainQueue, ...) 等主线程；
     // 两边互相等待。
-    NSLog(@"    主线程同步到主队列：必然死锁");
-    NSLog(@"    主线程等后台任务，后台任务又同步等主线程：跨队列死锁");
-    NSLog(@"    后台任务回主线程更新 UI：优先使用 dispatch_async(main queue, ...)");
-    NSLog(@"    主线程更新 UI：直接在当前线程执行，不要再同步提交到主队列");
+    LabLog(@"    主线程同步到主队列：必然死锁");
+    LabLog(@"    主线程等后台任务，后台任务又同步等主线程：跨队列死锁");
+    LabLog(@"    后台任务回主线程更新 UI：优先使用 dispatch_async(main queue, ...)");
+    LabLog(@"    主线程更新 UI：直接在当前线程执行，不要再同步提交到主队列");
 
-    NSLog(@"================ MainThreadDemo 同步部分结束（异步任务稍后输出） ================\n");
+    LabLog(@"================ MainThreadDemo 同步部分结束（异步任务稍后输出） ================\n");
 }
 
 @end

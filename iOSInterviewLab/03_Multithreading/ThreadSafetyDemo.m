@@ -19,6 +19,7 @@
 //
 
 #import "ThreadSafetyDemo.h"
+#import "../00_Support/LabLogCenter.h"
 
 #pragma mark - Helper
 
@@ -44,26 +45,26 @@
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ ThreadSafetyDemo 开始 ================");
+    LabLog(@"\n================ ThreadSafetyDemo 开始 ================");
 
     const NSInteger taskCount = 100;
-    NSLog(@"\n每组任务数：%ld", (long)taskCount);
+    LabLog(@"\n每组任务数：%ld", (long)taskCount);
 
     [self demoLostUpdateWithSeparateLockSections:taskCount];
     [self demoAtomicPropertyIsNotThreadSafe:taskCount];
     [self demoSafeReadModifyWrite:taskCount];
 
-    NSLog(@"\n[结论] 共享可变状态 -> 需要完整保护读改写过程");
-    NSLog(@"       atomic 只保护单次 getter/setter，不保护业务组合操作");
-    NSLog(@"       能用不可变对象/串行队列时，优先减少共享可变状态");
+    LabLog(@"\n[结论] 共享可变状态 -> 需要完整保护读改写过程");
+    LabLog(@"       atomic 只保护单次 getter/setter，不保护业务组合操作");
+    LabLog(@"       能用不可变对象/串行队列时，优先减少共享可变状态");
 
-    NSLog(@"================ ThreadSafetyDemo 结束 ================\n");
+    LabLog(@"================ ThreadSafetyDemo 结束 ================\n");
 }
 
 #pragma mark - 1. 读和写分别加锁：仍然会丢更新
 
 + (void)demoLostUpdateWithSeparateLockSections:(NSInteger)taskCount {
-    NSLog(@"\n[1] 读、写分别加锁：没有数据竞争，但读改写整体不是原子的");
+    LabLog(@"\n[1] 读、写分别加锁：没有数据竞争，但读改写整体不是原子的");
 
     NSLock *lock = [[NSLock alloc] init];
     __block NSInteger value = 0;
@@ -93,17 +94,17 @@
     long waitResult = dispatch_group_wait(group,
                                           dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC));
 
-    NSLog(@"    期望结果 = %ld，实际结果 = %ld，是否超时=%s",
+    LabLog(@"    期望结果 = %ld，实际结果 = %ld，是否超时=%s",
           (long)taskCount,
           (long)value,
           waitResult == 0 ? "NO" : "YES");
-    NSLog(@"    实际结果通常小于期望值：多个线程读到了同一个旧值，后写覆盖了先写");
+    LabLog(@"    实际结果通常小于期望值：多个线程读到了同一个旧值，后写覆盖了先写");
 }
 
 #pragma mark - 2. atomic 属性不等于线程安全
 
 + (void)demoAtomicPropertyIsNotThreadSafe:(NSInteger)taskCount {
-    NSLog(@"\n[2] atomic 属性：getter/setter 各自原子，但 count = count + 1 不是原子操作");
+    LabLog(@"\n[2] atomic 属性：getter/setter 各自原子，但 count = count + 1 不是原子操作");
 
     AtomicCounter *counter = [[AtomicCounter alloc] init];
     counter.value = 0;
@@ -125,17 +126,17 @@
     long waitResult = dispatch_group_wait(group,
                                           dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC));
 
-    NSLog(@"    期望结果 = %ld，实际结果 = %ld，是否超时=%s",
+    LabLog(@"    期望结果 = %ld，实际结果 = %ld，是否超时=%s",
           (long)taskCount,
           (long)counter.value,
           waitResult == 0 ? "NO" : "YES");
-    NSLog(@"    atomic 只能保证单次读取/写入不会撕裂，不能保证业务上的读改写整体原子");
+    LabLog(@"    atomic 只能保证单次读取/写入不会撕裂，不能保证业务上的读改写整体原子");
 }
 
 #pragma mark - 3. 完整临界区加锁
 
 + (void)demoSafeReadModifyWrite:(NSInteger)taskCount {
-    NSLog(@"\n[3] 完整读改写放进同一把锁：结果正确");
+    LabLog(@"\n[3] 完整读改写放进同一把锁：结果正确");
 
     NSLock *lock = [[NSLock alloc] init];
     __block NSInteger value = 0;
@@ -161,12 +162,12 @@
     long waitResult = dispatch_group_wait(group,
                                           dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC));
 
-    NSLog(@"    期望结果 = %ld，实际结果 = %ld，是否超时=%s",
+    LabLog(@"    期望结果 = %ld，实际结果 = %ld，是否超时=%s",
           (long)taskCount,
           (long)value,
           waitResult == 0 ? "NO" : "YES");
-    NSLog(@"    锁保护的必须是完整的业务不变量，而不是只保护一次读或一次写");
-    NSLog(@"    实际业务中建议使用 @try/@finally 或封装好的同步工具，避免异常路径漏 unlock");
+    LabLog(@"    锁保护的必须是完整的业务不变量，而不是只保护一次读或一次写");
+    LabLog(@"    实际业务中建议使用 @try/@finally 或封装好的同步工具，避免异常路径漏 unlock");
 }
 
 @end

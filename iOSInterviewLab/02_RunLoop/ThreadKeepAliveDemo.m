@@ -30,6 +30,7 @@
 //
 
 #import "ThreadKeepAliveDemo.h"
+#import "../00_Support/LabLogCenter.h"
 
 #pragma mark - Helper
 
@@ -62,19 +63,19 @@
 
 - (void)threadMain {
     @autoreleasepool {
-        NSLog(@"\n[子线程] 启动：isMainThread=%s，thread=%@",
+        LabLog(@"\n[子线程] 启动：isMainThread=%s，thread=%@",
               [NSThread isMainThread] ? "YES" : "NO",
               [NSThread currentThread]);
 
         NSRunLoop *runLoop = [NSRunLoop currentRunLoop];
-        NSLog(@"[子线程] 已获取 RunLoop：%@", runLoop);
+        LabLog(@"[子线程] 已获取 RunLoop：%@", runLoop);
 
         // NSPort 作为 Source 加入 RunLoop，给 RunLoop 一个可以等待的输入源。
         // 如果没有这个 Source，RunLoop 没有可等待的事件，runMode 会立即返回。
         NSPort *port = [NSPort port];
         [runLoop addPort:port forMode:NSDefaultRunLoopMode];
 
-        NSLog(@"[子线程] 已加入 NSPort 作为 Source，进入 runMode 循环保活");
+        LabLog(@"[子线程] 已加入 NSPort 作为 Source，进入 runMode 循环保活");
 
         NSInteger loopCount = 0;
 
@@ -88,18 +89,18 @@
                                              beforeDate:limitDate];
                 loopCount += 1;
 
-                NSLog(@"[子线程] runMode 返回：processedSource=%s，loop=%ld，线程仍然存活",
+                LabLog(@"[子线程] runMode 返回：processedSource=%s，loop=%ld，线程仍然存活",
                       processedSource ? "YES" : "NO",
                       (long)loopCount);
             }
         }
 
-        NSLog(@"[子线程] 收到 stopRequested=YES，准备退出");
+        LabLog(@"[子线程] 收到 stopRequested=YES，准备退出");
 
         // 退出前移除 Source，避免 RunLoop 继续持有它。
         [runLoop removePort:port forMode:NSDefaultRunLoopMode];
 
-        NSLog(@"[子线程] 已移除 NSPort，线程入口函数即将返回");
+        LabLog(@"[子线程] 已移除 NSPort，线程入口函数即将返回");
     }
 }
 
@@ -117,7 +118,7 @@
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ ThreadKeepAliveDemo 开始 ================");
+    LabLog(@"\n================ ThreadKeepAliveDemo 开始 ================");
 
     KeepAliveWorker *worker = [[KeepAliveWorker alloc] init];
 
@@ -125,16 +126,16 @@
     // 直到 2 秒后请求退出，保证这段演示期间 worker 不会被提前释放。
     [worker start];
 
-    NSLog(@"\n[主线程] 已启动保活子线程，2 秒后请求停止");
-    NSLog(@"[主线程] 子线程此时在 RunLoop 中等待，所以不会像普通线程一样立即结束");
+    LabLog(@"\n[主线程] 已启动保活子线程，2 秒后请求停止");
+    LabLog(@"[主线程] 子线程此时在 RunLoop 中等待，所以不会像普通线程一样立即结束");
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
         [worker stop];
-        NSLog(@"\n[主线程] 已设置 stopRequested=YES，子线程会在下一次 runMode 返回后退出");
+        LabLog(@"\n[主线程] 已设置 stopRequested=YES，子线程会在下一次 runMode 返回后退出");
     });
 
-    NSLog(@"================ ThreadKeepAliveDemo 启动完成 ================\n");
+    LabLog(@"================ ThreadKeepAliveDemo 启动完成 ================\n");
 }
 
 @end

@@ -24,22 +24,35 @@
     self.view.backgroundColor = [UIColor systemGroupedBackgroundColor];
     self.tabBar.tintColor = [UIColor systemBlueColor];
 
-    UIViewController *basic = [[ViewController alloc] init];
-    UIViewController *advanced = [[AdvancedHomeViewController alloc] init];
-    UIViewController *ui = [[UIHomeViewController alloc] init];
-    UIViewController *swift = [[SwiftHomeViewController alloc] init];
-
-    basic.tabBarItem = [self tabBarItemWithTitle:@"基础"
-                                      imageName:@"book.closed.fill"];
-    advanced.tabBarItem = [self tabBarItemWithTitle:@"进阶"
-                                         imageName:@"bolt.fill"];
-    ui.tabBarItem = [self tabBarItemWithTitle:@"UI"
-                                   imageName:@"rectangle.3.group"];
-    swift.tabBarItem = [self tabBarItemWithTitle:@"Swift"
-                                      imageName:@"swift"];
+    UINavigationController *basic =
+        [self navigationControllerWithRoot:[[ViewController alloc] init]
+                                     title:@"基础"
+                                 imageName:@"book.closed.fill"];
+    UINavigationController *advanced =
+        [self navigationControllerWithRoot:[[AdvancedHomeViewController alloc] init]
+                                     title:@"进阶"
+                                 imageName:@"bolt.fill"];
+    UINavigationController *ui =
+        [self navigationControllerWithRoot:[[UIHomeViewController alloc] init]
+                                     title:@"UI"
+                                 imageName:@"rectangle.3.group"];
+    UINavigationController *swift =
+        [self navigationControllerWithRoot:[[SwiftHomeViewController alloc] init]
+                                     title:@"Swift"
+                                 imageName:@"swift"];
 
     self.viewControllers = @[basic, advanced, ui, swift];
     self.selectedIndex = 0;
+}
+
+- (UINavigationController *)navigationControllerWithRoot:(UIViewController *)rootViewController
+                                                   title:(NSString *)title
+                                               imageName:(NSString *)imageName {
+    UINavigationController *navigationController =
+        [[UINavigationController alloc] initWithRootViewController:rootViewController];
+    navigationController.tabBarItem = [self tabBarItemWithTitle:title imageName:imageName];
+    [navigationController setNavigationBarHidden:YES animated:NO];
+    return navigationController;
 }
 
 - (UITabBarItem *)tabBarItemWithTitle:(NSString *)title

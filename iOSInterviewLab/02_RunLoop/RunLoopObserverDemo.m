@@ -28,6 +28,7 @@
 //
 
 #import "RunLoopObserverDemo.h"
+#import "../00_Support/LabLogCenter.h"
 #import <CoreFoundation/CoreFoundation.h>
 
 /// 把 CFRunLoopActivity 转成可读字符串。
@@ -62,10 +63,10 @@ static NSString *RunLoopActivityName(CFRunLoopActivity activity) {
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ RunLoopObserverDemo 开始 ================");
+    LabLog(@"\n================ RunLoopObserverDemo 开始 ================");
 
     if (![NSThread isMainThread]) {
-        NSLog(@"    Observer Demo 必须在主线程执行");
+        LabLog(@"    Observer Demo 必须在主线程执行");
         return;
     }
 
@@ -99,25 +100,25 @@ static NSString *RunLoopActivityName(CFRunLoopActivity activity) {
         ^(CFRunLoopObserverRef observer, CFRunLoopActivity activity) {
             // Observer 回调在它被加入的 RunLoop 所在线程执行。
             // 这里是主线程 RunLoop，所以回调也发生在主线程。
-            NSLog(@"[RunLoopObserver] %@", RunLoopActivityName(activity));
+            LabLog(@"[RunLoopObserver] %@", RunLoopActivityName(activity));
         }
     );
 
     if (observer == NULL) {
-        NSLog(@"    CFRunLoopObserverCreateWithHandler 创建失败");
+        LabLog(@"    CFRunLoopObserverCreateWithHandler 创建失败");
         return;
     }
 
     CFRunLoopAddObserver(mainRunLoop, observer, kCFRunLoopCommonModes);
-    NSLog(@"\n[1] 已把 Observer 加入主线程 RunLoop 的 Common Modes");
-    NSLog(@"    接下来 1.2 秒内观察状态；滚动页面、点击或等待主队列任务都会触发回调");
-    NSLog(@"    注意：BeforeWaiting 表示主线程即将休眠，不是线程结束");
+    LabLog(@"\n[1] 已把 Observer 加入主线程 RunLoop 的 Common Modes");
+    LabLog(@"    接下来 1.2 秒内观察状态；滚动页面、点击或等待主队列任务都会触发回调");
+    LabLog(@"    注意：BeforeWaiting 表示主线程即将休眠，不是线程结束");
 
     // 0.4 秒后投递一个主队列任务，制造一次“休眠 -> 被唤醒”的过程，
     // 这样更容易看到 AfterWaiting。
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
-        NSLog(@"[RunLoopObserver] 主队列任务执行：RunLoop 会被唤醒");
+        LabLog(@"[RunLoopObserver] 主队列任务执行：RunLoop 会被唤醒");
     });
 
     // 1.2 秒后移除 Observer，并释放 CoreFoundation 对象。
@@ -132,10 +133,10 @@ static NSString *RunLoopActivityName(CFRunLoopActivity activity) {
         CFRelease(observer);
         observer = NULL;
 
-        NSLog(@"\n[2] Observer 已移除并释放");
-        NSLog(@"    观察到的典型顺序：BeforeSources -> BeforeWaiting -> AfterWaiting");
-        NSLog(@"    主线程 RunLoop 在无事件时休眠，有事件时被唤醒，所以线程不会退出");
-        NSLog(@"================ RunLoopObserverDemo 结束 ================\n");
+        LabLog(@"\n[2] Observer 已移除并释放");
+        LabLog(@"    观察到的典型顺序：BeforeSources -> BeforeWaiting -> AfterWaiting");
+        LabLog(@"    主线程 RunLoop 在无事件时休眠，有事件时被唤醒，所以线程不会退出");
+        LabLog(@"================ RunLoopObserverDemo 结束 ================\n");
     });
 }
 

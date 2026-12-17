@@ -20,6 +20,7 @@
 //
 
 #import "AutoreleasePoolDemo.h"
+#import "../00_Support/LabLogCenter.h"
 
 #pragma mark - Helper
 
@@ -42,7 +43,7 @@
 }
 
 - (void)dealloc {
-    NSLog(@"[PoolProbe dealloc] %@", self.name);
+    LabLog(@"[PoolProbe dealloc] %@", self.name);
 }
 
 @end
@@ -66,17 +67,17 @@ static NSMutableArray *CreateAutoreleasedArray(void) {
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ AutoreleasePoolDemo 开始 ================");
+    LabLog(@"\n================ AutoreleasePoolDemo 开始 ================");
     [self demoNestedPools];
     [self demoAutoreleasedObjectWithPool];
     [self demoMainThreadNote];
-    NSLog(@"================ AutoreleasePoolDemo 结束 ================\n");
+    LabLog(@"================ AutoreleasePoolDemo 结束 ================\n");
 }
 
 #pragma mark - 1. 嵌套 Pool
 
 + (void)demoNestedPools {
-    NSLog(@"\n[1] 嵌套 @autoreleasepool：内层先 drain，外层后 drain");
+    LabLog(@"\n[1] 嵌套 @autoreleasepool：内层先 drain，外层后 drain");
 
     __weak PoolProbe *outerWeak = nil;
     __weak PoolProbe *innerWeak = nil;
@@ -85,31 +86,31 @@ static NSMutableArray *CreateAutoreleasedArray(void) {
         PoolProbe *outerProbe = [[PoolProbe alloc] initWithName:@"外层 Pool 对象"];
         outerWeak = outerProbe;
 
-        NSLog(@"    进入外层 Pool：outerProbe = %@", outerProbe);
+        LabLog(@"    进入外层 Pool：outerProbe = %@", outerProbe);
 
         @autoreleasepool {
             PoolProbe *innerProbe = [[PoolProbe alloc] initWithName:@"内层 Pool 对象"];
             innerWeak = innerProbe;
 
-            NSLog(@"    进入内层 Pool：innerProbe = %@", innerProbe);
+            LabLog(@"    进入内层 Pool：innerProbe = %@", innerProbe);
 
             // innerProbe 是强引用局部变量，离开内层代码块时 ARC 释放它；
             // 内层 @autoreleasepool 同时 drain 内层的临时对象。
         }
 
         // 内层 Pool 已经 drain，innerWeak 应该为 nil。
-        NSLog(@"    内层 Pool 结束：innerWeak = %@", innerWeak);
-        NSLog(@"    外层 Pool 内：outerWeak = %@", outerWeak);
+        LabLog(@"    内层 Pool 结束：innerWeak = %@", innerWeak);
+        LabLog(@"    外层 Pool 内：outerWeak = %@", outerWeak);
     }
 
     // 外层 Pool drain，outerProbe 已离开作用域，outerWeak 为 nil。
-    NSLog(@"    外层 Pool 结束：outerWeak = %@", outerWeak);
+    LabLog(@"    外层 Pool 结束：outerWeak = %@", outerWeak);
 }
 
 #pragma mark - 2. +0 临时对象与 Pool
 
 + (void)demoAutoreleasedObjectWithPool {
-    NSLog(@"\n[2] 返回 +0 的临时对象：由当前 AutoreleasePool 延迟释放");
+    LabLog(@"\n[2] 返回 +0 的临时对象：由当前 AutoreleasePool 延迟释放");
 
     __weak NSMutableArray *weakArray = nil;
 
@@ -118,17 +119,17 @@ static NSMutableArray *CreateAutoreleasedArray(void) {
         // 这里只保存到 weakArray，没有强引用变量，所以它由当前 Pool 管生命周期。
         weakArray = CreateAutoreleasedArray();
 
-        NSLog(@"    Pool 内：weakArray = %@", weakArray);
+        LabLog(@"    Pool 内：weakArray = %@", weakArray);
     }
 
     // Pool drain 后，临时数组释放，weakArray 自动变成 nil。
-    NSLog(@"    Pool 结束：weakArray = %@", weakArray);
+    LabLog(@"    Pool 结束：weakArray = %@", weakArray);
 }
 
 #pragma mark - 3. 主线程 RunLoop 说明
 
 + (void)demoMainThreadNote {
-    NSLog(@"\n[3] 主线程 RunLoop 与 AutoreleasePool");
+    LabLog(@"\n[3] 主线程 RunLoop 与 AutoreleasePool");
 
     // 主线程每个事件循环中，UIKit 会在事件处理前后管理 AutoreleasePool。
     // 当 RunLoop 准备休眠时，会 drain 一批临时对象。
@@ -138,8 +139,8 @@ static NSMutableArray *CreateAutoreleasedArray(void) {
     //
     // main.m 中的 @autoreleasepool 包住的是 UIApplicationMain，
     // 它不等于 UI 事件循环每一次迭代的 Pool。
-    NSLog(@"    主线程事件循环会周期性 drain Pool；循环/后台线程建议手动包 @autoreleasepool");
-    NSLog(@"    main.m 里包住 UIApplicationMain 的 Pool 不是每次事件循环的 Pool");
+    LabLog(@"    主线程事件循环会周期性 drain Pool；循环/后台线程建议手动包 @autoreleasepool");
+    LabLog(@"    main.m 里包住 UIApplicationMain 的 Pool 不是每次事件循环的 Pool");
 }
 
 @end

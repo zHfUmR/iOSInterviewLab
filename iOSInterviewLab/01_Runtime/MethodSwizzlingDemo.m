@@ -31,6 +31,7 @@
 //
 
 #import "MethodSwizzlingDemo.h"
+#import "../00_Support/LabLogCenter.h"
 #import <objc/runtime.h>
 
 #pragma mark - Helper
@@ -73,15 +74,15 @@
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ MethodSwizzlingDemo 开始 ================");
+    LabLog(@"\n================ MethodSwizzlingDemo 开始 ================");
 
     SwizzleProbe *probe = [[SwizzleProbe alloc] init];
 
-    NSLog(@"\n[1] 交换之前");
-    NSLog(@"    [probe greeting] = %@", [probe greeting]);
-    NSLog(@"    此时直接调用 [probe swizzled_greeting] 会无限递归，所以这里不调用");
+    LabLog(@"\n[1] 交换之前");
+    LabLog(@"    [probe greeting] = %@", [probe greeting]);
+    LabLog(@"    此时直接调用 [probe swizzled_greeting] 会无限递归，所以这里不调用");
 
-    NSLog(@"\n[2] 执行 method_exchangeImplementations");
+    LabLog(@"\n[2] 执行 method_exchangeImplementations");
     [self swizzleClass:[SwizzleProbe class]
       originalSelector:@selector(greeting)
    replacementSelector:@selector(swizzled_greeting)];
@@ -92,16 +93,16 @@
     //
     // 所以 [probe greeting] 进入 swizzled_greeting 实现，
     // 其中 [self swizzled_greeting] 又调用到原始 greeting 实现。
-    NSLog(@"\n[3] 交换之后");
-    NSLog(@"    [probe greeting]          = %@", [probe greeting]);
-    NSLog(@"    [probe swizzled_greeting]  = %@", [probe swizzled_greeting]);
+    LabLog(@"\n[3] 交换之后");
+    LabLog(@"    [probe greeting]          = %@", [probe greeting]);
+    LabLog(@"    [probe swizzled_greeting]  = %@", [probe swizzled_greeting]);
 
-    NSLog(@"\n[4] 结论");
-    NSLog(@"    SEL 名称没有变，变的是 SEL 在方法表里对应的 IMP；");
-    NSLog(@"    swizzling 影响该类的所有实例，不只是当前 probe。");
-    NSLog(@"    生产代码建议放在 +load 中并用 dispatch_once 保证只执行一次。");
+    LabLog(@"\n[4] 结论");
+    LabLog(@"    SEL 名称没有变，变的是 SEL 在方法表里对应的 IMP；");
+    LabLog(@"    swizzling 影响该类的所有实例，不只是当前 probe。");
+    LabLog(@"    生产代码建议放在 +load 中并用 dispatch_once 保证只执行一次。");
 
-    NSLog(@"================ MethodSwizzlingDemo 结束 ================\n");
+    LabLog(@"================ MethodSwizzlingDemo 结束 ================\n");
 }
 
 #pragma mark - Swizzling
@@ -122,7 +123,7 @@
     Method replacementMethod = class_getInstanceMethod(cls, replacementSelector);
 
     if (originalMethod == NULL || replacementMethod == NULL) {
-        NSLog(@"    swizzle 失败：originalMethod=%p replacementMethod=%p",
+        LabLog(@"    swizzle 失败：originalMethod=%p replacementMethod=%p",
               originalMethod, replacementMethod);
         return;
     }
@@ -138,11 +139,11 @@
                             replacementSelector,
                             method_getImplementation(originalMethod),
                             method_getTypeEncoding(originalMethod));
-        NSLog(@"    originalSelector 来自父类，已为当前类添加独立实现");
+        LabLog(@"    originalSelector 来自父类，已为当前类添加独立实现");
     } else {
         // 两个方法都在当前类中，直接交换 IMP。
         method_exchangeImplementations(originalMethod, replacementMethod);
-        NSLog(@"    method_exchangeImplementations 执行完成");
+        LabLog(@"    method_exchangeImplementations 执行完成");
     }
 }
 

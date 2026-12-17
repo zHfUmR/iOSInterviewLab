@@ -20,6 +20,7 @@
 //
 
 #import "WeakDemo.h"
+#import "../00_Support/LabLogCenter.h"
 
 #pragma mark - Helper
 
@@ -43,7 +44,7 @@
 }
 
 - (void)dealloc {
-    NSLog(@"[WeakProbe dealloc] %@", self.name);
+    LabLog(@"[WeakProbe dealloc] %@", self.name);
 }
 
 @end
@@ -60,57 +61,57 @@
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ WeakDemo 开始 ================");
+    LabLog(@"\n================ WeakDemo 开始 ================");
     [self demoWeakAutoNil];
     [self demoMultipleWeakReferences];
     [self demoWeakCaptureInBlock];
     [self demoUnsafeUnretainedNote];
-    NSLog(@"================ WeakDemo 结束 ================\n");
+    LabLog(@"================ WeakDemo 结束 ================\n");
 }
 
 #pragma mark - 1. weak 自动置 nil
 
 + (void)demoWeakAutoNil {
-    NSLog(@"\n[1] weak 不持有对象：强引用断开后，weak 自动变成 nil");
+    LabLog(@"\n[1] weak 不持有对象：强引用断开后，weak 自动变成 nil");
 
     __weak WeakProbe *weakProbe = nil;
 
     WeakProbe *strongProbe = [[WeakProbe alloc] initWithName:@"weak 自动置 nil 对象"];
     weakProbe = strongProbe;
 
-    NSLog(@"    强引用存在：strongProbe = %@", strongProbe);
-    NSLog(@"                  weakProbe   = %@", weakProbe);
+    LabLog(@"    强引用存在：strongProbe = %@", strongProbe);
+    LabLog(@"                  weakProbe   = %@", weakProbe);
 
     // 这是关键动作：strongProbe 是最后一个强引用。
     // 置 nil 后引用计数归零，对象立刻 dealloc，weakProbe 被 Runtime 置 nil。
     strongProbe = nil;
 
-    NSLog(@"    强引用置 nil：weakProbe   = %@", weakProbe);
+    LabLog(@"    强引用置 nil：weakProbe   = %@", weakProbe);
 }
 
 #pragma mark - 2. 多个 weak 引用
 
 + (void)demoMultipleWeakReferences {
-    NSLog(@"\n[2] 多个 weak 引用指向同一个对象：对象释放时全部自动置 nil");
+    LabLog(@"\n[2] 多个 weak 引用指向同一个对象：对象释放时全部自动置 nil");
 
     WeakProbe *strongProbe = [[WeakProbe alloc] initWithName:@"多个 weak 共享的对象"];
 
     __weak WeakProbe *weak1 = strongProbe;
     __weak WeakProbe *weak2 = strongProbe;
 
-    NSLog(@"    对象存活：weak1 = %@, weak2 = %@", weak1, weak2);
+    LabLog(@"    对象存活：weak1 = %@, weak2 = %@", weak1, weak2);
 
     // weak1/weak2 都登记在这张 weak table 中，但没有增加引用计数。
     // 释放 strongProbe 后，两个 weak 都会被置 nil。
     strongProbe = nil;
 
-    NSLog(@"    对象释放：weak1 = %@, weak2 = %@", weak1, weak2);
+    LabLog(@"    对象释放：weak1 = %@, weak2 = %@", weak1, weak2);
 }
 
 #pragma mark - 3. block 中的 weak
 
 + (void)demoWeakCaptureInBlock {
-    NSLog(@"\n[3] block 捕获 weak 变量：避免 block 与对象互相强引用");
+    LabLog(@"\n[3] block 捕获 weak 变量：避免 block 与对象互相强引用");
 
     WeakProbe *strongProbe = [[WeakProbe alloc] initWithName:@"block 捕获的对象"];
     __weak WeakProbe *weakProbe = strongProbe;
@@ -118,15 +119,15 @@
     // block 捕获的是 weakProbe 这个弱引用，不会强持有对象。
     // 所以即使把 block 保存到对象自身，也不会形成“对象 -> block -> 对象”的环。
     void (^block)(void) = ^{
-        NSLog(@"    block 内读取 weakProbe = %@", weakProbe);
+        LabLog(@"    block 内读取 weakProbe = %@", weakProbe);
 
         // 如果业务需要在 block 内多次访问对象，先把 weak 提升为强引用。
         // 这个强引用只在当前 block 的一次执行期间有效，离开作用域就释放。
         __strong WeakProbe *strongInBlock = weakProbe;
         if (strongInBlock) {
-            NSLog(@"    block 内临时提升为强引用：%@", strongInBlock.name);
+            LabLog(@"    block 内临时提升为强引用：%@", strongInBlock.name);
         } else {
-            NSLog(@"    block 执行时对象已经释放");
+            LabLog(@"    block 执行时对象已经释放");
         }
     };
 
@@ -135,7 +136,7 @@
     // 断开外部强引用：block 本身没有强持有对象，所以这里会触发 dealloc。
     strongProbe = nil;
 
-    NSLog(@"    外部强引用断开后，block 再执行：");
+    LabLog(@"    外部强引用断开后，block 再执行：");
     block();
 
     // 注意：block 变量本身仍然存在，但 weakProbe 已经是 nil。
@@ -145,19 +146,19 @@
 #pragma mark - 4. unsafe_unretained
 
 + (void)demoUnsafeUnretainedNote {
-    NSLog(@"\n[4] __unsafe_unretained：不持有、不自动置 nil");
+    LabLog(@"\n[4] __unsafe_unretained：不持有、不自动置 nil");
 
     WeakProbe *strongProbe = [[WeakProbe alloc] initWithName:@"unsafe_unretained 对象"];
     __unsafe_unretained WeakProbe *unsafeProbe = strongProbe;
 
-    NSLog(@"    对象存活时 unsafeProbe = %@", unsafeProbe);
+    LabLog(@"    对象存活时 unsafeProbe = %@", unsafeProbe);
 
     // 这里主动把 unsafeProbe 清空，避免对象释放后再访问它。
     // 如果保留这个指针并访问，它就会变成悬垂指针，可能崩溃或读到脏内存。
     unsafeProbe = nil;
     strongProbe = nil;
 
-    NSLog(@"    已先清空 unsafeProbe 再释放对象，避免悬垂指针访问");
+    LabLog(@"    已先清空 unsafeProbe 再释放对象，避免悬垂指针访问");
 }
 
 @end

@@ -20,6 +20,7 @@
 //
 
 #import "RetainCycleDemo.h"
+#import "../00_Support/LabLogCenter.h"
 
 #pragma mark - Helper
 
@@ -48,13 +49,13 @@ typedef void (^CycleBlock)(void);
 }
 
 - (void)timerFired:(NSTimer *)timer {
-    NSLog(@"[CycleProbe timer] %@ 触发：RunLoop 仍持有 timer，timer 仍持有 target", self.name);
+    LabLog(@"[CycleProbe timer] %@ 触发：RunLoop 仍持有 timer，timer 仍持有 target", self.name);
 }
 
 - (void)dealloc {
     // 正常断开环时这里会被调用。如果没断开，dealloc 不会发生。
     [self.timer invalidate];
-    NSLog(@"[CycleProbe dealloc] %@（环已断开，对象释放）", self.name);
+    LabLog(@"[CycleProbe dealloc] %@（环已断开，对象释放）", self.name);
 }
 
 @end
@@ -71,18 +72,18 @@ typedef void (^CycleBlock)(void);
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ RetainCycleDemo 开始 ================");
+    LabLog(@"\n================ RetainCycleDemo 开始 ================");
     [self demoBlockRetainCycle];
     [self demoWeakSelfBreakCycle];
     [self demoTimerRetainCycle];
     [self demoDelegateNote];
-    NSLog(@"================ RetainCycleDemo 同步部分结束（NSTimer 稍后收尾） ================\n");
+    LabLog(@"================ RetainCycleDemo 同步部分结束（NSTimer 稍后收尾） ================\n");
 }
 
 #pragma mark - 1. block 强引用 self
 
 + (void)demoBlockRetainCycle {
-    NSLog(@"\n[1] block 强引用 self：形成 self -> block -> self 的环");
+    LabLog(@"\n[1] block 强引用 self：形成 self -> block -> self 的环");
 
     CycleProbe *probe = [[CycleProbe alloc] initWithName:@"block 强引用 self"];
     __weak CycleProbe *weakProbe = probe;
@@ -93,7 +94,7 @@ typedef void (^CycleBlock)(void);
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Warc-retain-cycles"
     probe.block = ^{
-        NSLog(@"    block 执行，捕获到的 probe = %@", probe.name);
+        LabLog(@"    block 执行，捕获到的 probe = %@", probe.name);
     };
 #pragma clang diagnostic pop
 
@@ -101,7 +102,7 @@ typedef void (^CycleBlock)(void);
 
     // 外部局部变量断开后，环仍然存在，所以对象不会释放。
     probe = nil;
-    NSLog(@"    局部强引用置 nil 后，weakProbe = %@（仍然存活，说明环还在）", weakProbe);
+    LabLog(@"    局部强引用置 nil 后，weakProbe = %@（仍然存活，说明环还在）", weakProbe);
 
     // 通过 weakProbe 拿到对象，把 block 属性清空。
     // 这相当于断开 probe -> block 这一条边，环被打破，对象立刻释放。
@@ -109,13 +110,13 @@ typedef void (^CycleBlock)(void);
     breakProbe.block = nil;
     breakProbe = nil;
 
-    NSLog(@"    清空 block 并释放临时强引用后，weakProbe = %@（已经释放）", weakProbe);
+    LabLog(@"    清空 block 并释放临时强引用后，weakProbe = %@（已经释放）", weakProbe);
 }
 
 #pragma mark - 2. weakSelf 断环
 
 + (void)demoWeakSelfBreakCycle {
-    NSLog(@"\n[2] weakSelf：block 只弱引用 self，不形成环");
+    LabLog(@"\n[2] weakSelf：block 只弱引用 self，不形成环");
 
     CycleProbe *probe = [[CycleProbe alloc] initWithName:@"weakSelf 对象"];
     __weak CycleProbe *weakProbe = probe;
@@ -125,24 +126,24 @@ typedef void (^CycleBlock)(void);
         // 这个 strongSelf 只存在于 block 的这一次调用栈中，不会和对象形成环。
         __strong CycleProbe *strongSelf = weakProbe;
         if (!strongSelf) {
-            NSLog(@"    weakSelf 已经为 nil，对象已释放，直接返回");
+            LabLog(@"    weakSelf 已经为 nil，对象已释放，直接返回");
             return;
         }
 
-        NSLog(@"    weakSelf 提升成功，业务访问：%@", strongSelf.name);
+        LabLog(@"    weakSelf 提升成功，业务访问：%@", strongSelf.name);
     };
 
     probe.block();
 
     // block 只捕获 weakProbe，所以局部强引用断开后对象能正常 dealloc。
     probe = nil;
-    NSLog(@"    局部强引用置 nil 后，weakProbe = %@（已释放）", weakProbe);
+    LabLog(@"    局部强引用置 nil 后，weakProbe = %@（已释放）", weakProbe);
 }
 
 #pragma mark - 3. NSTimer 循环引用
 
 + (void)demoTimerRetainCycle {
-    NSLog(@"\n[3] NSTimer：RunLoop -> timer -> target，target 又强持有 timer");
+    LabLog(@"\n[3] NSTimer：RunLoop -> timer -> target，target 又强持有 timer");
 
     CycleProbe *probe = [[CycleProbe alloc] initWithName:@"NSTimer 对象"];
     __weak CycleProbe *weakProbe = probe;
@@ -159,31 +160,31 @@ typedef void (^CycleBlock)(void);
 
     // 局部变量 probe 置 nil 后，对象仍然被 timer 强持有，不会释放。
     probe = nil;
-    NSLog(@"    局部强引用置 nil 后，weakProbe = %@（RunLoop/timer 还持有 target）", weakProbe);
+    LabLog(@"    局部强引用置 nil 后，weakProbe = %@（RunLoop/timer 还持有 target）", weakProbe);
 
     // 0.7 秒后主动 invalidate，并断开 probe.timer 这条强引用。
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.7 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
         CycleProbe *strongProbe = weakProbe;
         if (!strongProbe) {
-            NSLog(@"    timer 已经不存在，无法继续演示");
+            LabLog(@"    timer 已经不存在，无法继续演示");
             return;
         }
 
         [strongProbe.timer invalidate];
         strongProbe.timer = nil;
-        NSLog(@"    invalidate 并清空 timer 后，临时强引用还在：weakProbe = %@", weakProbe);
+        LabLog(@"    invalidate 并清空 timer 后，临时强引用还在：weakProbe = %@", weakProbe);
 
         // 临时强引用也释放后，对象执行 dealloc。
         strongProbe = nil;
-        NSLog(@"    临时强引用释放后，weakProbe = %@（已释放）", weakProbe);
+        LabLog(@"    临时强引用释放后，weakProbe = %@（已释放）", weakProbe);
     });
 }
 
 #pragma mark - 4. delegate 说明
 
 + (void)demoDelegateNote {
-    NSLog(@"\n[4] delegate 的常规写法：weak 属性");
+    LabLog(@"\n[4] delegate 的常规写法：weak 属性");
 
     // 典型关系：
     // owner -> delegate（strong）会让 owner 延长 delegate 生命周期；
@@ -194,8 +195,8 @@ typedef void (^CycleBlock)(void);
     //
     // 注意：weak delegate 要求 delegate 至少被其他对象强持有，否则会立刻释放。
     // 另外，调用代理方法前建议 respondsToSelector:，因为 @optional 方法可能未实现。
-    NSLog(@"    delegate 通常用 weak；调用 @optional 方法前先 respondsToSelector:");
-    NSLog(@"    本 Demo 的 block 和 NSTimer 已经分别展示了断环的两种典型方式");
+    LabLog(@"    delegate 通常用 weak；调用 @optional 方法前先 respondsToSelector:");
+    LabLog(@"    本 Demo 的 block 和 NSTimer 已经分别展示了断环的两种典型方式");
 }
 
 @end

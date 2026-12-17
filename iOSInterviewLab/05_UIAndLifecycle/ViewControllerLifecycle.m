@@ -28,10 +28,11 @@
 //    push 后返回、dismiss 后，如果没有循环引用或被强持有，控制器会 dealloc。
 //
 //  本 Demo 会真实 present 一个探针控制器，2.5 秒后自动 dismiss，
-//  并把生命周期回调输出到 Xcode 控制台。
+//  生命周期回调会同时显示在 Xcode 控制台和日志详情页。
 //
 
 #import "ViewControllerLifecycle.h"
+#import "../00_Support/LabLogCenter.h"
 #import <UIKit/UIKit.h>
 
 #pragma mark - Lifecycle Probe View Controller
@@ -42,14 +43,14 @@
 @implementation LifecycleProbeViewController
 
 - (void)loadView {
-    NSLog(@"[Lifecycle] 1. loadView：即将创建或加载 view");
+    LabLog(@"[Lifecycle] 1. loadView：即将创建或加载 view");
     [super loadView];
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    NSLog(@"[Lifecycle] 2. viewDidLoad：view 已加载完成");
+    LabLog(@"[Lifecycle] 2. viewDidLoad：view 已加载完成");
 
     self.view.backgroundColor = [UIColor systemBackgroundColor];
 
@@ -72,41 +73,41 @@
                                                       constant:-20.0],
     ]];
 
-    NSLog(@"[Lifecycle]    viewDidLoad 中已添加子视图");
+    LabLog(@"[Lifecycle]    viewDidLoad 中已添加子视图");
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
-    NSLog(@"[Lifecycle] 3. viewWillAppear:：view 即将显示");
+    LabLog(@"[Lifecycle] 3. viewWillAppear:：view 即将显示");
 }
 
 - (void)viewWillLayoutSubviews {
     [super viewWillLayoutSubviews];
-    NSLog(@"[Lifecycle] 4. viewWillLayoutSubviews：即将布局");
+    LabLog(@"[Lifecycle] 4. viewWillLayoutSubviews：即将布局");
 }
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    NSLog(@"[Lifecycle] 5. viewDidLayoutSubviews：布局完成");
+    LabLog(@"[Lifecycle] 5. viewDidLayoutSubviews：布局完成");
 }
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
-    NSLog(@"[Lifecycle] 6. viewDidAppear:：view 已经显示");
+    LabLog(@"[Lifecycle] 6. viewDidAppear:：view 已经显示");
 }
 
 - (void)viewWillDisappear:(BOOL)animated {
     [super viewWillDisappear:animated];
-    NSLog(@"[Lifecycle] 7. viewWillDisappear:：view 即将消失");
+    LabLog(@"[Lifecycle] 7. viewWillDisappear:：view 即将消失");
 }
 
 - (void)viewDidDisappear:(BOOL)animated {
     [super viewDidDisappear:animated];
-    NSLog(@"[Lifecycle] 8. viewDidDisappear:：view 已经消失");
+    LabLog(@"[Lifecycle] 8. viewDidDisappear:：view 已经消失");
 }
 
 - (void)dealloc {
-    NSLog(@"[Lifecycle] 9. dealloc：控制器已销毁");
+    LabLog(@"[Lifecycle] 9. dealloc：控制器已销毁");
 }
 
 @end
@@ -123,24 +124,17 @@
     return @"loadView / viewDidLoad / viewWillAppear / 布局 / viewDidDisappear / dealloc";
 }
 
-+ (BOOL)demoPresentsOwnUI {
-    // 这个 Demo 会自己 present/dismiss 探针控制器。
-    // 首页看到这个标记后，不再弹出“Demo 已执行”的 UIAlertController，
-    // 避免两个 present 操作同时发生。
-    return YES;
-}
-
 + (void)runDemo {
-    NSLog(@"\n================ ViewControllerLifecycle 开始 ================");
+    LabLog(@"\n================ ViewControllerLifecycle 开始 ================");
 
     if (![NSThread isMainThread]) {
-        NSLog(@"    生命周期 Demo 必须在主线程执行");
+        LabLog(@"    生命周期 Demo 必须在主线程执行");
         return;
     }
 
     UIViewController *presenter = [self topViewController];
     if (presenter == nil) {
-        NSLog(@"    找不到可用于 present 的控制器");
+        LabLog(@"    找不到可用于 present 的控制器");
         return;
     }
 
@@ -155,26 +149,26 @@
     // 实际持有关系：presenter -> navigationController -> probe。
     __weak UINavigationController *weakNavigationController = navigationController;
 
-    NSLog(@"[Lifecycle] 即将 present 探针控制器");
+    LabLog(@"[Lifecycle] 即将 present 探针控制器");
     [presenter presentViewController:navigationController
                              animated:YES
                            completion:^{
-        NSLog(@"[Lifecycle] present 动画完成");
+        LabLog(@"[Lifecycle] present 动画完成");
     }];
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
         UINavigationController *strongNavigationController = weakNavigationController;
         if (strongNavigationController == nil) {
-            NSLog(@"[Lifecycle] 导航控制器已经不存在，跳过自动 dismiss");
+            LabLog(@"[Lifecycle] 导航控制器已经不存在，跳过自动 dismiss");
             return;
         }
 
-        NSLog(@"[Lifecycle] 2.5 秒后自动 dismiss 探针控制器");
+        LabLog(@"[Lifecycle] 2.5 秒后自动 dismiss 探针控制器");
         [strongNavigationController dismissViewControllerAnimated:YES
                                                       completion:^{
-            NSLog(@"[Lifecycle] dismiss 动画完成");
-            NSLog(@"================ ViewControllerLifecycle 结束 ================\n");
+            LabLog(@"[Lifecycle] dismiss 动画完成");
+            LabLog(@"================ ViewControllerLifecycle 结束 ================\n");
         }];
     });
 }

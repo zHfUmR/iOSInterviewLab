@@ -12,19 +12,13 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol LabDemo <NSObject>
 
 /// 首页单元格标题。
-+ (NSString *)demoTitle;
++ (NSString *)demoTitle NS_SWIFT_NAME(demoTitle());
 
 /// 首页单元格副标题，用一句话说明这个 Demo 要验证什么。
-+ (NSString *)demoSummary;
++ (NSString *)demoSummary NS_SWIFT_NAME(demoSummary());
 
-/// 执行实验，结果优先输出到 Xcode 控制台。
-+ (void)runDemo;
-
-@optional
-
-/// 如果 Demo 自己负责展示界面，首页不再弹出“Demo 已执行”的完成提示。
-/// 例如 UIViewController 生命周期 Demo 会自己 present 一个子控制器。
-+ (BOOL)demoPresentsOwnUI;
+/// 执行实验。实现中请使用 LabLog 输出，日志会同时进入控制台和日志详情页。
++ (void)runDemo NS_SWIFT_NAME(runDemo());
 
 @end
 

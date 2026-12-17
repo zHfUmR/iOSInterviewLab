@@ -29,6 +29,7 @@
 //
 
 #import "MessageForwardingDemo.h"
+#import "../00_Support/LabLogCenter.h"
 #import <objc/runtime.h>
 
 #pragma mark - Receiver
@@ -44,11 +45,11 @@
 @implementation ForwardingReceiver
 
 - (void)fastTask {
-    NSLog(@"    最终由 ForwardingReceiver 执行 -fastTask");
+    LabLog(@"    最终由 ForwardingReceiver 执行 -fastTask");
 }
 
 - (void)fullTask {
-    NSLog(@"    最终由 ForwardingReceiver 执行 -fullTask");
+    LabLog(@"    最终由 ForwardingReceiver 执行 -fullTask");
 }
 
 @end
@@ -58,7 +59,7 @@
 /// 动态添加的 C 函数实现。
 /// 参数必须是 (id self, SEL _cmd, ...)，与 Objective-C 方法调用约定保持一致。
 static void DynamicTaskIMP(id self, SEL _cmd) {
-    NSLog(@"    动态添加的 IMP 被调用：-[%s %s]",
+    LabLog(@"    动态添加的 IMP 被调用：-[%s %s]",
           class_getName([self class]), sel_getName(_cmd));
 }
 
@@ -75,7 +76,7 @@ static void DynamicTaskIMP(id self, SEL _cmd) {
                                      sel,
                                      (IMP)DynamicTaskIMP,
                                      "v@:");
-        NSLog(@"    resolveInstanceMethod: 收到 %@，class_addMethod 结果=%s",
+        LabLog(@"    resolveInstanceMethod: 收到 %@，class_addMethod 结果=%s",
               NSStringFromSelector(sel), added ? "YES" : "NO");
         return added;
     }
@@ -114,7 +115,7 @@ typedef NS_ENUM(NSInteger, ForwardingProxyMode) {
     // 这里只处理 fastTask，避免把 fullTask 也提前转发掉。
     if (self.mode == ForwardingProxyModeFast &&
         aSelector == NSSelectorFromString(@"fastTask")) {
-        NSLog(@"    forwardingTargetForSelector: 把 %@ 转发给 receiver",
+        LabLog(@"    forwardingTargetForSelector: 把 %@ 转发给 receiver",
               NSStringFromSelector(aSelector));
         return self.receiver;
     }
@@ -128,7 +129,7 @@ typedef NS_ENUM(NSInteger, ForwardingProxyMode) {
     // forwardInvocation:。
     if (self.mode == ForwardingProxyModeFull &&
         aSelector == NSSelectorFromString(@"fullTask")) {
-        NSLog(@"    methodSignatureForSelector: 为 %@ 返回 v@: 签名",
+        LabLog(@"    methodSignatureForSelector: 为 %@ 返回 v@: 签名",
               NSStringFromSelector(aSelector));
         return [NSMethodSignature signatureWithObjCTypes:"v@:"];
     }
@@ -145,7 +146,7 @@ typedef NS_ENUM(NSInteger, ForwardingProxyMode) {
     // - 甚至完全吞掉这个调用。
     if (self.mode == ForwardingProxyModeFull &&
         anInvocation.selector == NSSelectorFromString(@"fullTask")) {
-        NSLog(@"    forwardInvocation: 收到 %@，转发给 receiver",
+        LabLog(@"    forwardInvocation: 收到 %@，转发给 receiver",
               NSStringFromSelector(anInvocation.selector));
 
         [anInvocation invokeWithTarget:self.receiver];
@@ -180,19 +181,19 @@ static void LabSendNoArgumentMessage(id target, NSString *selectorName) {
 }
 
 + (void)runDemo {
-    NSLog(@"\n================ MessageForwardingDemo 开始 ================");
+    LabLog(@"\n================ MessageForwardingDemo 开始 ================");
 
     // 1. 动态方法解析。
     // ForwardingDynamicProbe 没有实现 dynamicTask。
     // 调用时进入 resolveInstanceMethod:，动态添加 IMP 后重新查找并执行。
-    NSLog(@"\n[1] 动态方法解析：resolveInstanceMethod:");
+    LabLog(@"\n[1] 动态方法解析：resolveInstanceMethod:");
     ForwardingDynamicProbe *dynamicProbe = [[ForwardingDynamicProbe alloc] init];
     LabSendNoArgumentMessage(dynamicProbe, @"dynamicTask");
 
     // 2. 快速转发。
     // ForwardingFastProbe 没有实现 fastTask，也没有动态补方法。
     // 调用时 forwardingTargetForSelector: 返回 receiver，Runtime 把消息直接发给 receiver。
-    NSLog(@"\n[2] 快速转发：forwardingTargetForSelector:");
+    LabLog(@"\n[2] 快速转发：forwardingTargetForSelector:");
     ForwardingProxyProbe *fastProbe = [[ForwardingProxyProbe alloc] init];
     fastProbe.mode = ForwardingProxyModeFast;
     LabSendNoArgumentMessage(fastProbe, @"fastTask");
@@ -202,16 +203,16 @@ static void LabSendNoArgumentMessage(id target, NSString *selectorName) {
     // methodSignatureForSelector: 返回签名；
     // Runtime 创建 NSInvocation，进入 forwardInvocation:；
     // 最后把 invocation 转给 receiver。
-    NSLog(@"\n[3] 完整转发：methodSignatureForSelector: + forwardInvocation:");
+    LabLog(@"\n[3] 完整转发：methodSignatureForSelector: + forwardInvocation:");
     ForwardingProxyProbe *fullProbe = [[ForwardingProxyProbe alloc] init];
     fullProbe.mode = ForwardingProxyModeFull;
     LabSendNoArgumentMessage(fullProbe, @"fullTask");
 
-    NSLog(@"\n[4] 结论");
-    NSLog(@"    查找链：方法列表 -> 动态解析 -> 快速转发 -> 完整转发 -> 报错");
-    NSLog(@"    快速转发实现简单、开销小；完整转发更灵活，可以处理多对象和参数修改。");
+    LabLog(@"\n[4] 结论");
+    LabLog(@"    查找链：方法列表 -> 动态解析 -> 快速转发 -> 完整转发 -> 报错");
+    LabLog(@"    快速转发实现简单、开销小；完整转发更灵活，可以处理多对象和参数修改。");
 
-    NSLog(@"================ MessageForwardingDemo 结束 ================\n");
+    LabLog(@"================ MessageForwardingDemo 结束 ================\n");
 }
 
 @end
